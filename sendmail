@@ -430,7 +430,11 @@ if(defined $SMTP_user)
 	$smtp->auth($SMTP_user, $SMTP_pass)  or  smtp_die "Authentication";
 }
 %ESMTPMailOpts = ();
-$ESMTPMailOpts{'Size'} = $ENV{'SENDMAIL_SIZE'} if $ENV{'SENDMAIL_SIZE'};
+if($ENV{'SENDMAIL_SIZE'})
+{
+	pinfo "Message size to send: $ENV{'SENDMAIL_SIZE'}\n";
+	$ESMTPMailOpts{'Size'} = $ENV{'SENDMAIL_SIZE'};
+}
 pinfo "Mail From: $MailFrom\n";
 $smtp->mail($MailFrom, %ESMTPMailOpts)  or  smtp_die "MAIL FROM: $MailFrom";
 
