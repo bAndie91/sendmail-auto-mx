@@ -420,14 +420,19 @@ if($OptForceSTARTTLS)
 	$smtp->starttls()  or  smtp_die "STARTTLS";
 }
 
+$server_size_capacity = $smtp->supports('SIZE');
+if($server_size_capacity) { pinfo "Server advertises SIZE $server_size_capacity\n"; }
+else { pinfo "Sever does not advertise SIZE capacity.\n"; }
 
 if(defined $SMTP_user)
 {
 	pinfo "Authenticating as '$SMTP_user'\n";
 	$smtp->auth($SMTP_user, $SMTP_pass)  or  smtp_die "Authentication";
 }
+%ESMTPMailOpts = ();
+$ESMTPMailOpts{'Size'} = $ENV{'SENDMAIL_SIZE'} if $ENV{'SENDMAIL_SIZE'};
 pinfo "Mail From: $MailFrom\n";
-$smtp->mail($MailFrom)  or  smtp_die "MAIL FROM: $MailFrom";
+$smtp->mail($MailFrom, %ESMTPMailOpts)  or  smtp_die "MAIL FROM: $MailFrom";
 
 for my $rcpt_to (@recipients)
 {
